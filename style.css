@@ -298,6 +298,12 @@ main {
     mix-blend-mode: screen;
 }
 
+/* Ultra Rare : bordure fine (6px sur 378 x 528 au lieu de 12px) */
+.ultra .foil, .ultra .sparkles {
+    inset: 1.14% 1.59%;
+    border-radius: 3.28% / 2.33%;
+}
+
 .rare .glare, .ultra .glare {
     display: block;
 }

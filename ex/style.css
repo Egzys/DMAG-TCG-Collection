@@ -206,21 +206,108 @@ main {
 }
 
 .viewer-card {
-    max-width: 90vw;
-    max-height: 85vh;
-    width: auto;
-    height: auto;
-    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    /* mêmes arrondis que la carte du générateur (18px sur 378 x 528) */
+    border-radius: 4.76% / 3.41%;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-    transform-style: preserve-3d;
-    transition: transform 0.12s ease-out;
+    transition: transform 0.14s ease-out;
     cursor: grab;
     user-select: none;
-    display: block;
+    touch-action: none;
+    isolation: isolate;
+    --mx: 50%;
+    --my: 50%;
 }
 
 .viewer-card:active {
     cursor: grabbing;
+}
+
+.viewer-card img {
+    display: block;
+    max-width: 90vw;
+    max-height: 85vh;
+}
+
+/* ==========================
+           EFFETS DE RARETE
+        ========================== */
+
+.sheen, .foil, .sparkles, .glare {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+}
+
+.sheen, .foil, .sparkles {
+    inset: 2.27% 3.17%;
+    border-radius: 3.4% / 2.4%;
+}
+
+.glare {
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background: radial-gradient(circle var(--halo, 200px) at var(--mx) var(--my), #ffffffd9, #ffffff59 30%, transparent 70%);
+    mix-blend-mode: overlay;
+}
+
+/* Métallique (cartes 18 à 34) */
+
+.viewer-card.rare {
+    box-shadow: 0 25px 55px #000b, 0 0 24px #fbbf243d, 0 0 0 1px #fde04788;
+}
+
+.rare .sheen {
+    display: block;
+    opacity: 0.75;
+    background: linear-gradient(115deg, transparent 20%, #fef3c747 45%, #ffffff77 50%, #fbbf243d 55%, transparent 80%);
+    background-size: 250% 250%;
+    background-position: var(--mx) var(--my);
+    mix-blend-mode: overlay;
+}
+
+/* Holographique (cartes 35 à 51) */
+
+.viewer-card.ultra {
+    box-shadow: 0 25px 55px #000b, 0 0 32px #ec489952, 0 0 46px #38bdf83d;
+}
+
+.ultra .foil {
+    display: block;
+    opacity: 0.75;
+    background:
+        linear-gradient(115deg, transparent, #ff008080 22%, #ffd70080 38%, #00ffaa80 52%, #00b7ff80 68%, #aa00ff80 82%, transparent),
+        repeating-linear-gradient(-45deg, #ffffff0f 0 2px, transparent 2px 6px);
+    background-size: 220% 220%;
+    background-position: var(--mx) var(--my);
+    mix-blend-mode: color-dodge;
+}
+
+.ultra .sparkles {
+    display: block;
+    opacity: 0.6;
+    background-image:
+        radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 75% 22%, #fffde0 0 1px, transparent 2px),
+        radial-gradient(circle at 42% 68%, #c8f5ff 0 1px, transparent 2px),
+        radial-gradient(circle at 86% 74%, #ffd2ff 0 1px, transparent 2px);
+    background-size: 140px 140px;
+    background-position: var(--mx) var(--my);
+    mix-blend-mode: screen;
+}
+
+.rare .glare, .ultra .glare {
+    display: block;
+}
+
+.rare.playing .glare {
+    opacity: 0.45;
+}
+
+.ultra.playing .glare {
+    opacity: 0.9;
 }
 
 /* ==========================
