@@ -276,7 +276,7 @@ main {
 
 .ultra .foil {
     display: block;
-    opacity: 0.75;
+    opacity: 0.45;
     background:
         linear-gradient(115deg, transparent, #ff008080 22%, #ffd70080 38%, #00ffaa80 52%, #00b7ff80 68%, #aa00ff80 82%, transparent),
         repeating-linear-gradient(-45deg, #ffffff0f 0 2px, transparent 2px 6px);
@@ -287,7 +287,7 @@ main {
 
 .ultra .sparkles {
     display: block;
-    opacity: 0.6;
+    opacity: 0.4;
     background-image:
         radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px),
         radial-gradient(circle at 75% 22%, #fffde0 0 1px, transparent 2px),
@@ -296,6 +296,12 @@ main {
     background-size: 140px 140px;
     background-position: var(--mx) var(--my);
     mix-blend-mode: screen;
+}
+
+/* Ultra Rare : bordure fine (6px sur 378 x 528 au lieu de 12px) */
+.ultra .foil, .ultra .sparkles {
+    inset: 1.14% 1.59%;
+    border-radius: 3.28% / 2.33%;
 }
 
 .rare .glare, .ultra .glare {
@@ -307,7 +313,7 @@ main {
 }
 
 .ultra.playing .glare {
-    opacity: 0.9;
+    opacity: 0.5;
 }
 
 /* ==========================
