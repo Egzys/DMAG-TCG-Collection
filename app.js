@@ -3,6 +3,36 @@ const overlay = document.getElementById('card-overlay');
 const stage = document.getElementById('card-stage');
 const viewerImg = document.getElementById('viewer-img');
 
+// Cadre 3D autour de l'image, avec les couches d'effet (créé ici : index.html ne change pas)
+const viewerCard = document.createElement('div');
+viewerCard.className = 'viewer-card';
+viewerImg.classList.remove('viewer-card');
+viewerImg.draggable = false;
+stage.appendChild(viewerCard);
+viewerCard.appendChild(viewerImg);
+['sheen', 'foil', 'sparkles', 'glare'].forEach((nom) => {
+    const couche = document.createElement('div');
+    couche.className = nom;
+    viewerCard.appendChild(couche);
+});
+
+// 18 à 34 : métallique, 35 à 51 : holographique
+function getRarity(slot) {
+    const n = Number(slot.dataset.card);
+    if (n >= 35 && n <= 51) return 'ultra';
+    if (n >= 18 && n <= 34) return 'rare';
+    return 'common';
+}
+
+let maxTilt = 14;
+
+function resetTilt() {
+    viewerCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    viewerCard.style.setProperty('--mx', '50%');
+    viewerCard.style.setProperty('--my', '50%');
+    viewerCard.classList.remove('playing');
+}
+
 let activeSlot = null;
 let isOpen = false;
 
@@ -35,7 +65,10 @@ function openCard(slot) {
 
     viewerImg.src = img.currentSrc || img.src;
     viewerImg.alt = img.alt || '';
-    viewerImg.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    const rarity = getRarity(slot);
+    viewerCard.className = `viewer-card ${rarity}`;
+    maxTilt = rarity === 'rare' ? 9 : 14;
+    resetTilt();
 
     overlay.classList.add('active');
 
@@ -61,8 +94,7 @@ function closeCard() {
     const slotToRestore = activeSlot;
     activeSlot = null;
 
-    viewerImg.style.transition = 'transform 0.2s ease-out';
-    viewerImg.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    resetTilt();
 
     const { dx, dy, scale } = getDelta(slotToRestore);
 
@@ -74,35 +106,33 @@ function closeCard() {
         slotToRestore.style.visibility = 'visible';
         stage.style.transition = 'none';
         stage.style.transform = '';
-        viewerImg.style.transition = 'transform 0.12s ease-out';
     }, 360);
 }
 
-// Mouvement 3D de l'image au curseur
-viewerImg.addEventListener('mousemove', (e) => {
+// Mouvement 3D et reflets (souris et doigt)
+viewerCard.addEventListener('pointermove', (e) => {
     if (!isOpen) return;
-    const rect = viewerImg.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
+    const rect = viewerCard.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
 
-    const rotateY = (px - 0.5) * 28;
-    const rotateX = (0.5 - py) * 28;
-
-    viewerImg.style.transition = 'transform 0.08s ease-out';
-    viewerImg.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    viewerCard.style.transform =
+        `rotateX(${(0.5 - y) * maxTilt * 2}deg) rotateY(${(x - 0.5) * maxTilt * 2}deg)`;
+    viewerCard.style.setProperty('--mx', `${x * 100}%`);
+    viewerCard.style.setProperty('--my', `${y * 100}%`);
+    viewerCard.style.setProperty('--halo', `${rect.width * 0.53}px`);
+    viewerCard.classList.add('playing');
 });
 
-viewerImg.addEventListener('mouseleave', () => {
-    viewerImg.style.transition = 'transform 0.25s ease-out';
-    viewerImg.style.transform = 'rotateX(0deg) rotateY(0deg)';
-});
+viewerCard.addEventListener('pointerleave', resetTilt);
+viewerCard.addEventListener('pointercancel', resetTilt);
 
 cardSlots.forEach((slot) => {
     slot.addEventListener('click', () => openCard(slot));
 });
 
 overlay.addEventListener('click', (e) => {
-    if (e.target !== viewerImg) {
+    if (!viewerCard.contains(e.target)) {
         closeCard();
     }
 });
