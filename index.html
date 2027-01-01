@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -7,6 +6,338 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <title>DMAG TCG Collection</title>
+
+    <style>
+        /* ==========================
+           CONFIGURATION GENERALE
+        ========================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #10131A;
+            color: #FFFFFF;
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ==========================
+           EN-TETE
+        ========================== */
+
+        header {
+            text-align: center;
+            padding: 55px 20px 35px;
+        }
+
+        header h1 {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: #8993A5;
+            font-size: 12px;
+            letter-spacing: 5px;
+            margin-top: 12px;
+        }
+
+        /* ==========================
+           CONTENU PRINCIPAL
+        ========================== */
+
+        main {
+            width: 100%;
+            max-width: 1600px;
+            margin: auto;
+            padding: 20px 35px 70px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            padding-left: 12px;
+        }
+
+        .section-title-common {
+            border-left: 4px solid #8799B5;
+        }
+
+        .section-title-rare {
+            border-left: 4px solid #875abb;
+        }
+
+        .section-title-ultra-rare {
+            border-left: 4px solid #9b8854;
+        }
+
+        .spacer {
+            height: 150px;
+        }
+
+        /* ==========================
+           BIBLIOTHEQUE DE CARTES
+        ========================== */
+
+        .card-library {
+            display: grid;
+
+            /* 6 cartes par rangée sur grand écran */
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+
+            gap: 28px;
+
+            width: 100%;
+            align-items: start;
+        }
+
+        .card-slot {
+            width: 100%;
+            aspect-ratio: 1134 / 1584;
+
+            overflow: hidden;
+            border-radius: 9px;
+
+            background: #1B202B;
+
+            position: relative;
+
+            transition:
+                transform 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+
+            cursor: pointer;
+        }
+
+        .card-slot:hover {
+            transform: translateY(-6px);
+
+            border-color: #9BAECF;
+
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-slot img {
+            display: block;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: contain;
+        }
+
+        /* ==========================
+           RESPONSIVE
+        ========================== */
+
+        /* Ecrans moyens : tablettes et petits ordinateurs */
+
+        @media (max-width: 1100px) {
+
+            main {
+                padding: 20px 25px 60px;
+            }
+
+            .card-library {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 22px;
+            }
+
+        }
+
+        /* Petites tablettes */
+
+        @media (max-width: 700px) {
+
+            header {
+                padding-top: 40px;
+            }
+
+            main {
+                padding: 20px 18px 50px;
+            }
+
+            .card-library {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 15px;
+            }
+
+            .section-title {
+                font-size: 21px;
+            }
+
+        }
+
+        /* Smartphones */
+
+        @media (max-width: 420px) {
+
+            header h1 {
+                font-size: 26px;
+            }
+
+            main {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .card-library {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+        }
+
+        .card-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.33);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .card-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .stage {
+            perspective: 1200px;
+        }
+
+        .viewer-card {
+            position: relative;
+            overflow: hidden;
+            /* mêmes arrondis que la carte du générateur (18px sur 378 x 528) */
+            border-radius: 4.76% / 3.41%;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            transition: transform 0.14s ease-out;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            isolation: isolate;
+            --mx: 50%;
+            --my: 50%;
+        }
+
+        .viewer-card:active {
+            cursor: grabbing;
+        }
+
+        .viewer-card img {
+            display: block;
+            max-width: 90vw;
+            max-height: 85vh;
+        }
+
+        /* ==========================
+           EFFETS DE RARETE
+        ========================== */
+
+        .sheen,
+        .foil,
+        .sparkles,
+        .glare {
+            position: absolute;
+            pointer-events: none;
+            display: none;
+        }
+
+        .sheen,
+        .foil,
+        .sparkles {
+            inset: 2.27% 3.17%;
+            border-radius: 3.4% / 2.4%;
+        }
+
+        .glare {
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            background: radial-gradient(circle var(--halo, 200px) at var(--mx) var(--my), #ffffffd9, #ffffff59 30%, transparent 70%);
+            mix-blend-mode: overlay;
+        }
+
+        /* Métallique (cartes 18 à 34) */
+
+        .viewer-card.rare {
+            box-shadow: 0 25px 55px #000b, 0 0 24px #fbbf243d, 0 0 0 1px #fde04788;
+        }
+
+        .rare .sheen {
+            display: block;
+            opacity: 0.75;
+            background: linear-gradient(115deg, transparent 20%, #fef3c747 45%, #ffffff77 50%, #fbbf243d 55%, transparent 80%);
+            background-size: 250% 250%;
+            background-position: var(--mx) var(--my);
+            mix-blend-mode: overlay;
+        }
+
+        /* Holographique (cartes 35 à 51) */
+
+        .viewer-card.ultra {
+            box-shadow: 0 25px 55px #000b, 0 0 32px #ec489952, 0 0 46px #38bdf83d;
+        }
+
+        .ultra .foil {
+            display: block;
+            opacity: 0.25;
+            background:
+                linear-gradient(115deg, transparent, #ff008080 22%, #ffd70080 38%, #00ffaa80 52%, #00b7ff80 68%, #aa00ff80 82%, transparent),
+                repeating-linear-gradient(-45deg, #ffffff0f 0 2px, transparent 2px 6px);
+            background-size: 220% 220%;
+            background-position: var(--mx) var(--my);
+            mix-blend-mode: color-dodge;
+        }
+
+        .ultra .sparkles {
+            display: block;
+            opacity: 0.4;
+            background-image:
+                radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px),
+                radial-gradient(circle at 75% 22%, #fffde0 0 1px, transparent 2px),
+                radial-gradient(circle at 42% 68%, #c8f5ff 0 1px, transparent 2px),
+                radial-gradient(circle at 86% 74%, #ffd2ff 0 1px, transparent 2px);
+            background-size: 140px 140px;
+            background-position: var(--mx) var(--my);
+            mix-blend-mode: screen;
+        }
+
+        /* Ultra Rare : bordure fine (6px sur 378 x 528 au lieu de 12px) */
+        .ultra .foil,
+        .ultra .sparkles {
+            inset: 1.14% 1.59%;
+            border-radius: 3.28% / 2.33%;
+        }
+
+        .rare .glare,
+        .ultra .glare {
+            display: block;
+        }
+
+        .rare.playing .glare {
+            opacity: 0.45;
+        }
+
+        .ultra.playing .glare {
+            opacity: 0.5;
+        }
+    </style>
 </head>
 
 
@@ -367,39 +698,164 @@
 
     <!-- FOND ASSOMBRI ET SCÈNE 3D POUR LA CARTE AGRANDIE -->
     <div id="card-overlay" class="card-overlay">
-    <div class="stage" id="card-stage">
-        <img id="viewer-img" class="viewer-card" alt="">
+        <div class="stage" id="card-stage">
+            <img id="viewer-img" class="viewer-card" alt="">
+        </div>
     </div>
-</div>
 
 
     <!-- JAVASCRIPT : PREPARATION DES INTERACTIONS -->
 
     <script>
 
-        /*
-          PROCHAINE ETAPE :
 
-          Les cartes sont identifiables grâce à
-          leur attribut data-card.
 
-          Exemple :
-          document.querySelectorAll('.card-slot')
+        const cardSlots = document.querySelectorAll('.card-slot');
+        const overlay = document.getElementById('card-overlay');
+        const stage = document.getElementById('card-stage');
+        const viewerImg = document.getElementById('viewer-img');
+                const cards = document.querySelectorAll('.card-slot');
 
-          Nous pourrons ensuite ajouter un événement
-          au clic pour ouvrir la carte en grand.
+        // Cadre 3D autour de l'image, avec les couches d'effet (créé ici : index.html ne change pas)
+        const viewerCard = document.createElement('div');
+        viewerCard.className = 'viewer-card';
+        viewerImg.classList.remove('viewer-card');
+        viewerImg.draggable = false;
+        stage.appendChild(viewerCard);
+        viewerCard.appendChild(viewerImg);
+        ['sheen', 'foil', 'sparkles', 'glare'].forEach((nom) => {
+            const couche = document.createElement('div');
+            couche.className = nom;
+            viewerCard.appendChild(couche);
+        });
 
-          Aucun comportement n'est activé pour le moment.
-        */
+        // 18 à 34 : métallique, 35 à 51 : holographique
+        function getRarity(slot) {
+            const n = Number(slot.dataset.card);
+            if (n >= 35 && n <= 51) return 'ultra';
+            if (n >= 18 && n <= 34) return 'rare';
+            return 'common';
+        }
 
-        const cards = document.querySelectorAll('.card-slot');
+        let maxTilt = 14;
 
-        // Les interactions seront ajoutées ici.
+        function resetTilt() {
+            viewerCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            viewerCard.style.setProperty('--mx', '50%');
+            viewerCard.style.setProperty('--my', '50%');
+            viewerCard.classList.remove('playing');
+        }
+
+        let activeSlot = null;
+        let isOpen = false;
+
+        function getDelta(slot) {
+            const slotRect = slot.getBoundingClientRect();
+            const targetRect = viewerImg.getBoundingClientRect();
+
+            const slotCx = slotRect.left + slotRect.width / 2;
+            const slotCy = slotRect.top + slotRect.height / 2;
+            const targetCx = window.innerWidth / 2;
+            const targetCy = window.innerHeight / 2;
+
+            const scale = targetRect.width
+                ? slotRect.width / targetRect.width
+                : 0.25;
+
+            return {
+                dx: slotCx - targetCx,
+                dy: slotCy - targetCy,
+                scale
+            };
+        }
+
+        function openCard(slot) {
+            const img = slot.querySelector('img');
+            if (!img) return;
+
+            activeSlot = slot;
+            isOpen = true;
+
+            viewerImg.src = img.currentSrc || img.src;
+            viewerImg.alt = img.alt || '';
+            const rarity = getRarity(slot);
+            viewerCard.className = `viewer-card ${rarity}`;
+            maxTilt = rarity === 'rare' ? 9 : 14;
+            resetTilt();
+
+            overlay.classList.add('active');
+
+            // Attend que l'image ait ses dimensions affichées pour calculer le départ exact
+            requestAnimationFrame(() => {
+                const { dx, dy, scale } = getDelta(slot);
+
+                stage.style.transition = 'none';
+                stage.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+                slot.style.visibility = 'hidden';
+
+                requestAnimationFrame(() => {
+                    stage.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
+                    stage.style.transform = 'translate(0px, 0px) scale(1)';
+                });
+            });
+        }
+
+        function closeCard() {
+            if (!activeSlot || !isOpen) return;
+            isOpen = false;
+
+            const slotToRestore = activeSlot;
+            activeSlot = null;
+
+            resetTilt();
+
+            const { dx, dy, scale } = getDelta(slotToRestore);
+
+            stage.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+            stage.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+            overlay.classList.remove('active');
+
+            setTimeout(() => {
+                slotToRestore.style.visibility = 'visible';
+                stage.style.transition = 'none';
+                stage.style.transform = '';
+            }, 360);
+        }
+
+        // Mouvement 3D et reflets (souris et doigt)
+        viewerCard.addEventListener('pointermove', (e) => {
+            if (!isOpen) return;
+            const rect = viewerCard.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+            viewerCard.style.transform =
+                `rotateX(${(0.5 - y) * maxTilt * 2}deg) rotateY(${(x - 0.5) * maxTilt * 2}deg)`;
+            viewerCard.style.setProperty('--mx', `${x * 100}%`);
+            viewerCard.style.setProperty('--my', `${y * 100}%`);
+            viewerCard.style.setProperty('--halo', `${rect.width * 0.53}px`);
+            viewerCard.classList.add('playing');
+        });
+
+        viewerCard.addEventListener('pointerleave', resetTilt);
+        viewerCard.addEventListener('pointercancel', resetTilt);
+
+        cardSlots.forEach((slot) => {
+            slot.addEventListener('click', () => openCard(slot));
+        });
+
+        overlay.addEventListener('click', (e) => {
+            if (!viewerCard.contains(e.target)) {
+                closeCard();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeCard();
+        });
 
     </script>
 
-    <!-- LIEN VERS TON FICHIER JS -->
-    <script src="app.js"></script>
-
 </body>
+
 </html>
